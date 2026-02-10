@@ -10,6 +10,7 @@ from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 import smtplib
 import os
+import traceback
 
 app = Flask(__name__)
 
@@ -134,11 +135,13 @@ def send_email(recipient_email: str, subject: str, body: str, attachment):
             server.starttls()
             server.login(SENDER_EMAIL, SENDER_PASSWORD)
             server.send_message(msg)
-        
+
         return True
-    
+
     except Exception as e:
-        print(f"Error sending email: {str(e)}")
+        # Log full traceback for debugging
+        err = traceback.format_exc()
+        print(f"Error sending email: {str(e)}\n{err}")
         return False
 
 

@@ -2,3 +2,7 @@ flask==3.0.0
 flask-cors==4.0.0
 requests==2.31.0
 python-dotenv==1.0.0
+
+# QR code generation
+qrcode==7.3
+Pillow==10.0.1

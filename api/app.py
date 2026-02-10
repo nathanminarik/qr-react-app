@@ -66,15 +66,20 @@ def generate_website_qrcode():
         # Generate QR code
         generate_qr_code(url, str(filepath))
         
-        # If email provided, send to email service
+        # If email provided, send to email service and capture result
+        email_sent = False
         if email:
-            send_qrcode_email(email, str(filepath), "website_information")
-        
+            try:
+                email_sent = send_qrcode_email(email, str(filepath), "website_information")
+            except Exception as e:
+                # Ensure failures don't crash endpoint; log and continue
+                print(f"Error while sending email: {e}")
+
         return jsonify({
             "success": True,
             "message": "QR code generated successfully",
             "filename": filename,
-            "email_sent": bool(email)
+            "email_sent": bool(email_sent)
         }), 200
     
     except Exception as e:
@@ -126,15 +131,19 @@ def generate_contact_qrcode():
         # Generate QR code
         generate_qr_code(vcard, str(filepath))
         
-        # If send_email flag is set, send to email service
+        # If send_email flag is set, send to email service and capture result
+        email_sent = False
         if send_email and contact_email:
-            send_qrcode_email(contact_email, str(filepath), "contact_info", name)
-        
+            try:
+                email_sent = send_qrcode_email(contact_email, str(filepath), "contact_info", name)
+            except Exception as e:
+                print(f"Error while sending contact email: {e}")
+
         return jsonify({
             "success": True,
             "message": "Contact QR code generated successfully",
             "filename": filename,
-            "email_sent": send_email
+            "email_sent": bool(email_sent)
         }), 200
     
     except Exception as e:
@@ -173,8 +182,11 @@ def send_qrcode_email(recipient_email: str, qrcode_path: str, qr_type: str, name
                 files=files,
                 timeout=10
             )
-            
-            return response.status_code == 200
+            if response.status_code != 200:
+                print(f"Email service returned status {response.status_code}: {response.text}")
+                return False
+
+            return True
     
     except Exception as e:
         print(f"Error sending email: {str(e)}")
