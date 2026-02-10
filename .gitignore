@@ -53,3 +53,8 @@ Thumbs.db
 *.tmp
 *.temp
 *.bak
+
+# Environment files
+.env
+.env.*
+microservices/email-service/.env

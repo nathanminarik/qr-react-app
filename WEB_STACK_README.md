@@ -43,6 +43,32 @@ npm start
 
 The React app will open at `http://localhost:3000`
 
+### Quick local start (minimal)
+
+If you want to run the whole stack locally with the least amount of setup (recommended for development/testing):
+
+1. Copy example env files and edit SMTP credentials (only required if you want email delivery):
+
+```bash
+cp .env.example .env
+cp microservices/email-service/.env.example microservices/email-service/.env
+# Edit microservices/email-service/.env and set SENDER_EMAIL and SENDER_PASSWORD
+```
+
+2. Install dependencies and start everything with the helper script:
+
+```bash
+make install     # install frontend + backend deps
+make env-setup   # create .env files if missing
+./start-all.sh   # starts email, api, and frontend
+```
+
+3. Open the frontend at `http://localhost:3000` and test QR code generation.
+
+Notes:
+- If you do not configure SMTP credentials, QR codes will still be generated locally but email sending will fail (check `/tmp/email-service.log`).
+- Alternatively use `docker-compose up --build` after setting `.env` values for an isolated environment.
+
 ### 2. API Backend Setup
 
 ```bash
